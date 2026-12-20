@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050912">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.38' cy='.32' r='.75'%3E%3Cstop offset='0' stop-color='%23e6faff'/%3E%3Cstop offset='.35' stop-color='%237FE3FF'/%3E%3Cstop offset='1' stop-color='%23071a33'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='26' fill='url(%23g)'/%3E%3C/svg%3E">
+<title>Dood</title>
+<style>
+:root{--bg:#050912;--panel:#0B1424;--line:#17263F;--ice:#7FE3FF;--amber:#FFB347;--txt:#D8E6F5;--dim:#6F86A6;--err:#FF7B7B}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:radial-gradient(ellipse at 50% 0,#0F2142 0,var(--bg) 62%);color:var(--txt);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);overflow:hidden}
+#gear{position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:12px;background:none;border:1px solid var(--line);color:var(--dim);border-radius:10px;padding:8px 12px;font-size:14px}
+.stage{display:flex;flex-direction:column;align-items:center;padding:38px 16px 4px}
+#cv{display:block;touch-action:none}
+#status{margin-top:4px;font-size:14px;color:var(--dim);min-height:21px;text-align:center}
+#status.err{color:var(--err)}
+#cap{display:none;max-width:560px;max-height:28vh;overflow:auto;padding:8px 18px;text-align:center;white-space:pre-wrap}
+html.focus #log{display:none}
+html.focus #cap{display:block}
+#log{flex:1;overflow-y:auto;padding:8px 16px 16px;max-width:640px;width:100%;margin:0 auto}
+.msg{margin:14px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.u{text-align:right;color:var(--dim)}
+.msg.a{border-left:2px solid var(--ice);padding-left:12px}
+.bar{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line);background:var(--panel);max-width:640px;width:100%;margin:auto auto 0}
+#in{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:12px;color:var(--txt);padding:12px 14px;font:inherit}
+button{font:inherit;cursor:pointer}
+.b{border:1px solid var(--ice);background:none;color:var(--ice);border-radius:12px;padding:0 14px;min-height:46px}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+dialog{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:14px;padding:18px;width:min(92vw,420px);margin:auto}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog label{display:block;margin:12px 0 4px;font-size:14px;color:var(--dim)}
+dialog input[type=password],dialog select{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:10px;font:inherit}
+.row{display:flex;gap:10px;margin-top:16px}
+#lock{position:fixed;inset:0;z-index:99;background:var(--bg);display:flex;align-items:center;justify-content:center;text-align:center}
+#lock.h{display:none}
+#lock input{display:block;margin:14px auto;width:190px;text-align:center;font-size:24px;letter-spacing:6px;background:var(--panel);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:10px}
+</style></head>
+<body>
+<button id="gear" aria-label="Settings">Settings</button>
+<div class="stage"><canvas id="cv" aria-label="Dood"></canvas><div id="status">Dood tayyar hai</div></div>
+<div id="cap"></div>
+<div id="log" aria-live="polite"></div>
+<div class="bar">
+<input id="in" placeholder="Dood se baat karo" autocomplete="off">
+<button id="mic" class="b" aria-label="Bol kar poochho">Mic</button>
+<button id="hf" class="b" aria-label="Hands-free">Auto</button>
+<button id="go" class="b">Bhejo</button>
+</div>
+<dialog id="dlg">
+<b>Settings</b>
+<label for="key">Groq API key (sirf is phone ke browser mein save hoti hai)</label>
+<input id="key" type="password" autocomplete="off" placeholder="gsk_...">
+<label for="lang">Bolne aur sunne ki zubaan</label>
+<select id="lang"><option value="hi-IN">Hindi / Urdu (hi-IN)</option><option value="ur-PK">Urdu (ur-PK)</option><option value="en-IN">English (en-IN)</option><option value="en-US">English (en-US)</option></select>
+<label><input type="checkbox" id="spk"> Dood bol kar jawab de</label>
+<div class="row"><button class="b" id="save">Save</button><button class="b" id="wipe">Yaadasht mita do</button><button class="b" id="close">Band</button></div>
+</dialog>
+<dialog id="cf"><p id="cft"></p><div class="row"><button class="b" id="cfy">Haan</button><button class="b" id="cfn">Nahi</button></div></dialog>
+<div id="lock"><div><div id="lm">PIN lagao</div><input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8"><button class="b" id="pgo">Kholo</button></div></div>
+<script>
+const $=s=>document.querySelector(s);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const MODEL="openai/gpt-oss-120b";
+const SYS=`Tum Dood ho, ek advanced aur confident AI assistant. Roman Urdu mein jawab do, short aur clear. Agar user khud phone ka koi kaam maange to jawab ke aakhir mein alag line likho: ACTION: {json}. Sirf ye 4 ACTION allowed hain: {"do":"torch","on":true} (on false bhi ho sakta hai), {"do":"battery"}, {"do":"alarm","h":9,"m":30} (h 0-23, m 0-59), {"do":"open","app":"whatsapp"} (app sirf whatsapp ya youtube). Is ke ilawa koi ACTION kabhi mat likho, aur sirf tab likho jab user ne khud maanga ho.`;
+const APPS={whatsapp:"intent://#Intent;package=com.whatsapp;end",youtube:"intent://#Intent;package=com.google.android.youtube;end"};
+const NAMES={whatsapp:"WhatsApp",youtube:"YouTube"};
+let hist=store.get("hist",[]),key=store.get("key",""),lang=store.get("lang","hi-IN"),speakOn=store.get("spk",true);
+let busy=false,pending=null,torch=null,bad=0,hiddenAt=0,hf=false,rec=null,wl=null,mv=0;
+const clean=t=>t.replace(/ACTION:.*$/m,"").trim();
+function state(s){document.body.className=s}
+function status(t,err){const e=$("#status");e.textContent=t;e.className=err?"err":""}
+function add(role,text){const d=document.createElement("div");d.className="msg "+role;d.textContent=text;$("#log").appendChild(d);$("#log").scrollTop=$("#log").scrollHeight;if(role==="a")$("#cap").textContent=text}
+hist.forEach(m=>add(m.role==="user"?"u":"a",clean(m.content)));
+
+/* 3D core */
+const cv=$("#cv"),cx=cv.getContext("2d"),RM=matchMedia("(prefers-reduced-motion:reduce)").matches,DPR=Math.min(2,window.devicePixelRatio||1);
+let W=0;
+function fit(){const f=document.documentElement.classList.contains("focus"),s=Math.round(Math.min(innerWidth*(f?.88:.64),f?380:250));cv.style.width=cv.style.height=s+"px";cv.width=cv.height=Math.round(s*DPR);W=cv.width}
+fit();addEventListener("resize",fit);
+const PT=[];for(let i=0;i<620;i++){const y=1-2*(i+.5)/620,r=Math.sqrt(1-y*y),a=i*2.39996;PT.push([Math.cos(a)*r,y,Math.sin(a)*r,Math.random()*6.28])}
+const TG={"":[127,227,255],think:[140,235,255],listen:[255,179,71],speak:[200,244,255]};
+let col=[127,227,255],rx=.45,ry=0,vx=0,vy=0;
+cv.addEventListener("pointerdown",()=>{mv=0});
+cv.addEventListener("pointermove",e=>{if(e.buttons){vy+=e.movementX*.0007;vx+=e.movementY*.0007;mv+=Math.abs(e.movementX)+Math.abs(e.movementY)}});
+cv.addEventListener("click",()=>{if(mv<8){document.documentElement.classList.toggle("focus");fit()}});
+function proj(x,y,z,cr,sr,cq,sq){const x1=x*cr+z*sr,z1=-x*sr+z*cr;return[x1,y*cq-z1*sq,y*sq+z1*cq]}
+function rp(j,a,cr,sr,cq,sq){const tl=[1.25,.45,-.7][j],tz=[0,1.1,2.2][j],x0=Math.cos(a)*1.34,z0=Math.sin(a)*1.34,y0=-z0*Math.sin(tl),z1=z0*Math.cos(tl);return proj(x0*Math.cos(tz)-y0*Math.sin(tz),x0*Math.sin(tz)+y0*Math.cos(tz),z1,cr,sr,cq,sq)}
+function frame(ms){
+const T=ms/1000,st=document.body.className,tg=TG[st]||TG[""];
+for(let k=0;k<3;k++)col[k]+=(tg[k]-col[k])*.07;
+const sp=(RM?.2:1)*(st==="think"?2.6:st==="listen"?1:.4);
+ry+=.005*sp+vy;rx+=.0011*sp+vx;vx*=.94;vy*=.94;
+const R=W*.27,c=W/2,cr=Math.cos(ry),sr=Math.sin(ry),cq=Math.cos(rx),sq=Math.sin(rx);
+const rgb=a=>"rgba("+(col[0]|0)+","+(col[1]|0)+","+(col[2]|0)+","+a+")";
+const pu=st==="speak"?1+.05*Math.sin(T*9):st==="listen"?1+.04*Math.sin(T*4):1;
+cx.clearRect(0,0,W,W);cx.globalCompositeOperation="lighter";
+let g=cx.createRadialGradient(c,c,0,c,c,R*1.6);g.addColorStop(0,rgb(.2*pu));g.addColorStop(1,rgb(0));cx.fillStyle=g;cx.fillRect(0,0,W,W);
+g=cx.createRadialGradient(c,c,0,c,c,R*.55);g.addColorStop(0,rgb(.45*pu));g.addColorStop(1,rgb(0));cx.fillStyle=g;cx.fillRect(0,0,W,W);
+for(const p of PT){
+const w=st==="speak"?.1*Math.sin(T*10+p[1]*8):st==="think"?.08*Math.sin(T*7+p[3]*3):.02*Math.sin(T*2+p[3]);
+const k=pu*(1+w),q=proj(p[0]*k,p[1]*k,p[2]*k,cr,sr,cq,sq),f=4/(4-q[2]),d=(q[2]+1)/2,s=(.8+1.3*d)*DPR;
+cx.fillStyle=rgb(.15+.85*d);cx.fillRect(c+q[0]*R*f-s/2,c+q[1]*R*f-s/2,s,s)}
+for(let j=0;j<3;j++){
+for(let i=0;i<90;i++){const q=rp(j,i/90*6.2832,cr,sr,cq,sq),f=4/(4-q[2]),d=(q[2]+1.4)/2.8,s=DPR*(.6+.9*d);cx.fillStyle=rgb(.08+.3*d);cx.fillRect(c+q[0]*R*f-s/2,c+q[1]*R*f-s/2,s,s)}
+const n=rp(j,T*[.6,-.45,.8][j]*(st==="think"?3:1)+j*2,cr,sr,cq,sq),f=4/(4-n[2]),nx=c+n[0]*R*f,ny=c+n[1]*R*f;
+cx.fillStyle=rgb(.28);cx.beginPath();cx.arc(nx,ny,6*DPR,0,6.283);cx.fill();
+cx.fillStyle=rgb(1);cx.beginPath();cx.arc(nx,ny,2.2*DPR,0,6.283);cx.fill()}
+if(st==="think"||st==="speak"){for(let i=0;i<36;i++){const p=PT[i*17],u=(T*(st==="think"?1.1:.55)+i*.137)%1,k=1.05+u*.7,q=proj(p[0]*k,p[1]*k,p[2]*k,cr,sr,cq,sq),f=4/(4-q[2]),s=DPR*2;cx.fillStyle=rgb((1-u)*.9);cx.fillRect(c+q[0]*R*f,c+q[1]*R*f,s,s)}}
+requestAnimationFrame(frame)}
+
+function say(t){
+if(!speakOn||!window.speechSynthesis){if(hf)setTimeout(listen,500);return}
+speechSynthesis.cancel();
+const u=new SpeechSynthesisUtterance(t.slice(0,400));u.lang=lang;
+u.onstart=()=>state("speak");
+u.onend=u.onerror=()=>{state("");status("Dood tayyar hai");if(hf)setTimeout(listen,400)};
+speechSynthesis.speak(u)}
+function extract(t){
+const m=t.match(/ACTION:\s*(\{[^\n]*\})/);if(!m)return null;
+let o;try{o=JSON.parse(m[1])}catch(e){return null}
+if(o.do==="torch"&&typeof o.on==="boolean")return{do:"torch",on:o.on};
+if(o.do==="battery")return{do:"battery"};
+if(o.do==="alarm"&&Number.isInteger(o.h)&&Number.isInteger(o.m)&&o.h>=0&&o.h<24&&o.m>=0&&o.m<60)return{do:"alarm",h:o.h,m:o.m};
+if(o.do==="open"&&typeof o.app==="string"&&APPS.hasOwnProperty(o.app))return{do:"open",app:o.app};
+return null}
+function desc(a){
+if(a.do==="torch")return a.on?"Torch on karun?":"Torch off karun?";
+if(a.do==="battery")return "Battery check karun?";
+if(a.do==="alarm")return a.h+":"+String(a.m).padStart(2,"0")+" ka alarm lagaun?";
+return NAMES[a.app]+" kholun?"}
+function confirmAct(a){pending=a;$("#cft").textContent=desc(a);$("#cf").showModal()}
+$("#cfy").onclick=()=>{$("#cf").close();const a=pending;pending=null;if(a)run(a)};
+$("#cfn").onclick=()=>{$("#cf").close();pending=null;status("Theek hai, nahi kiya")};
+async function run(a){
+try{
+if(a.do==="torch"){
+if(a.on){const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});await st.getVideoTracks()[0].applyConstraints({advanced:[{torch:true}]});torch=st;status("Torch on")}
+else{if(torch){torch.getTracks().forEach(x=>x.stop());torch=null}status("Torch off")}
+}else if(a.do==="battery"){
+const b=await navigator.getBattery(),m="Battery "+Math.round(b.level*100)+"% ("+(b.charging?"charge ho rahi hai":"charge nahi ho rahi")+")";
+add("a",m);status(m);say(m)
+}else if(a.do==="alarm"){
+status("Clock app khulegi, Save dabao");
+location.href="intent:#Intent;action=android.intent.action.SET_ALARM;i.android.intent.extra.alarm.HOUR="+a.h+";i.android.intent.extra.alarm.MINUTES="+a.m+";S.android.intent.extra.alarm.MESSAGE=Dood;end"
+}else if(a.do==="open"){location.href=APPS[a.app]}
+}catch(e){status("Kaam nahi hua: "+String(e.message||e).slice(0,100),true)}}
+
+async function send(){
+const q=$("#in").value.trim();
+if(!q||busy)return;
+if(!key){$("#dlg").showModal();status("Pehle Settings mein Groq key lagao",true);return}
+$("#in").value="";add("u",q);hist.push({role:"user",content:q});
+busy=true;state("think");status("Dood soch raha hai...");
+try{
+const r=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",headers:{"Authorization":"Bearer "+key,"Content-Type":"application/json"},body:JSON.stringify({model:MODEL,max_tokens:1500,reasoning_effort:"low",messages:[{role:"system",content:SYS}].concat(hist.slice(-40))})});
+const d=await r.json();
+if(!r.ok)throw new Error((d.error&&d.error.message)||("HTTP "+r.status));
+const a=d.choices[0].message.content||"";
+if(!a.trim())throw new Error("Jawab khali aaya, dobara poochho");
+hist.push({role:"assistant",content:a});hist=hist.slice(-40);store.set("hist",hist);
+const act=extract(a),shown=clean(a)||"Theek hai.";
+add("a",shown);state("");status("Dood tayyar hai");say(shown);if(act)confirmAct(act);
+}catch(e){hist.pop();state("");status(String(e.message||e).slice(0,160),true);if(hf)setTimeout(listen,1500)}
+busy=false}
+
+function listen(){
+if($("#lock").className!=="h"){if(hf)setHf(false);return}
+if($("#cf").open){if(hf)setTimeout(listen,1500);return}
+if(hf&&window.speechSynthesis&&speechSynthesis.speaking){setTimeout(listen,800);return}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR){status("Is browser mein mic nahi chalta. Chrome use karo.",true);return}
+if(rec)return;
+if(window.speechSynthesis)speechSynthesis.cancel();
+const r=new SR();rec=r;r.lang=lang;r.interimResults=false;
+r.onstart=()=>{state("listen");status("Sun raha hoon...")};
+r.onresult=e=>{const t=e.results[0][0].transcript;if(hf&&t.length<25&&/(stop|ruk jao|ruko|band karo|रुक|बंद|स्टॉप)/i.test(t)){setHf(false);return}$("#in").value=t;send()};
+r.onerror=e=>{state("");if(hf&&(e.error==="no-speech"||e.error==="aborted"))return;if(hf)setHf(false);status("Mic masla: "+e.error,true)};
+r.onend=()=>{rec=null;if(document.body.className==="listen"){state("");status("Dood tayyar hai")}if(hf&&!busy&&document.body.className===""){setTimeout(listen,300)}};
+try{r.start()}catch(e){rec=null}}
+async function setHf(on){
+hf=on;$("#hf").textContent=on?"Roko":"Auto";$("#hf").style.borderColor=on?"var(--amber)":"";
+try{if(on&&navigator.wakeLock){wl=await navigator.wakeLock.request("screen")}else if(wl){await wl.release();wl=null}}catch(e){}
+if(on){status("Hands-free chalu, bolo");listen()}
+else{if(rec){try{rec.abort()}catch(e){}}if(window.speechSynthesis)speechSynthesis.cancel();state("");status("Hands-free band")}}
+
+const hh=async s=>{
+if(!(window.crypto&&crypto.subtle))return "p:"+s;
+const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("dood:"+s));
+return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,"0")).join("")};
+function showLock(){
+if(hf)setHf(false);
+$("#lock").className="";$("#pin").value="";
+$("#lm").textContent=store.get("pin","")?"PIN lagao":"Naya PIN banao (4 se 8 number)"}
+$("#pgo").onclick=async()=>{
+const v=$("#pin").value,saved=store.get("pin","");
+if(!saved){
+if(!/^\d{4,8}$/.test(v)){$("#lm").textContent="4 se 8 number likho";return}
+store.set("pin",await hh(v));$("#lock").className="h";return}
+if(await hh(v)===saved){bad=0;$("#lock").className="h"}
+else{bad++;$("#pin").value="";$("#lm").textContent="Galat PIN";
+if(bad>=5){$("#pgo").disabled=true;$("#lm").textContent="30 second ruko";setTimeout(()=>{$("#pgo").disabled=false;bad=0;showLock()},30000)}}};
+$("#pin").onkeydown=e=>{if(e.key==="Enter")$("#pgo").click()};
+document.addEventListener("visibilitychange",()=>{
+if(document.hidden){hiddenAt=Date.now();return}
+if(hiddenAt&&Date.now()-hiddenAt>60000)showLock();
+else if(hf){if(navigator.wakeLock)navigator.wakeLock.request("screen").then(l=>{wl=l}).catch(()=>{});listen()}});
+
+$("#go").onclick=send;
+$("#in").onkeydown=e=>{if(e.key==="Enter")send()};
+$("#mic").onclick=listen;
+$("#hf").onclick=()=>setHf(!hf);
+$("#gear").onclick=()=>{$("#key").value=key;$("#lang").value=lang;$("#spk").checked=speakOn;$("#dlg").showModal()};
+$("#close").onclick=()=>$("#dlg").close();
+$("#save").onclick=()=>{key=$("#key").value.trim();lang=$("#lang").value;speakOn=$("#spk").checked;store.set("key",key);store.set("lang",lang);store.set("spk",speakOn);$("#dlg").close();status("Settings save ho gayi")};
+$("#wipe").onclick=()=>{hist=[];store.set("hist",[]);$("#log").textContent="";$("#cap").textContent="";$("#dlg").close();status("Yaadasht saaf")};
+if(!key)status("Settings mein Groq key lagao");
+showLock();
+requestAnimationFrame(frame);
+</script>
+</body></html>
