@@ -23,6 +23,12 @@ jobs:
         with:
           gradle-version: 8.7
 
+      - name: Logo lagao
+        run: |
+          mkdir -p android/app/src/main/res/drawable-nodpi
+          cp file_*.png android/app/src/main/res/drawable-nodpi/dood_logo.png
+          sed -i -E 's#android:(icon|roundIcon)="[^"]*"#android:\1="@drawable/dood_logo"#g' android/app/src/main/AndroidManifest.xml
+
       - name: APK banao
         working-directory: android
         run: gradle assembleDebug --no-daemon
