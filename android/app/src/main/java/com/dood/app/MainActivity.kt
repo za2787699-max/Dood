@@ -1,13 +1,16 @@
+
 package com.dood.app
 
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import android.provider.Settings
-import android.view.Gravity
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import android.widget.Button
 import android.widget.LinearLayout
-import android.widget.TextView
 
 class MainActivity : Activity() {
 
@@ -16,19 +19,7 @@ class MainActivity : Activity() {
 
         val layout = LinearLayout(this)
         layout.orientation = LinearLayout.VERTICAL
-        layout.gravity = Gravity.CENTER
-        layout.setPadding(48, 48, 48, 48)
-
-        val title = TextView(this)
-        title.text = "Dood"
-        title.textSize = 32f
-        title.gravity = Gravity.CENTER
-
-        val info = TextView(this)
-        info.text = "Neeche wala button dabao, phir list mein Dood ko ON karo."
-        info.textSize = 18f
-        info.gravity = Gravity.CENTER
-        info.setPadding(0, 32, 0, 32)
+        layout.fitsSystemWindows = true
 
         val button = Button(this)
         button.text = "Notification access ON karo"
@@ -36,9 +27,24 @@ class MainActivity : Activity() {
             startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
         }
 
-        layout.addView(title)
-        layout.addView(info)
+        val web = WebView(this)
+        web.settings.javaScriptEnabled = true
+        web.settings.domStorageEnabled = true
+        web.webChromeClient = WebChromeClient()
+        web.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                if (request.url.host == "za2787699-max.github.io") return false
+                try {
+                    startActivity(Intent(Intent.ACTION_VIEW, request.url))
+                } catch (e: Exception) {
+                }
+                return true
+            }
+        }
+        web.loadUrl("https://za2787699-max.github.io/Dood/")
+
         layout.addView(button)
+        layout.addView(web, LinearLayout.LayoutParams(-1, 0, 1f))
         setContentView(layout)
     }
 }
