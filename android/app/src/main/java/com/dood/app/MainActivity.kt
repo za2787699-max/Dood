@@ -1,10 +1,10 @@
-
 package com.dood.app
 
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import android.provider.Settings
+import android.view.View
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
@@ -14,6 +14,8 @@ import android.widget.LinearLayout
 
 class MainActivity : Activity() {
 
+    private lateinit var button: Button
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -21,7 +23,7 @@ class MainActivity : Activity() {
         layout.orientation = LinearLayout.VERTICAL
         layout.fitsSystemWindows = true
 
-        val button = Button(this)
+        button = Button(this)
         button.text = "Notification access ON karo"
         button.setOnClickListener {
             startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
@@ -46,5 +48,11 @@ class MainActivity : Activity() {
         layout.addView(button)
         layout.addView(web, LinearLayout.LayoutParams(-1, 0, 1f))
         setContentView(layout)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val list = Settings.Secure.getString(contentResolver, "enabled_notification_listeners") ?: ""
+        button.visibility = if (list.contains("$packageName/")) View.GONE else View.VISIBLE
     }
 }
