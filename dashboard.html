@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dood</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{color-scheme:dark;--bg:#040b1f;--panel:#09142f;--line:#1d3a78;--glow:#22d3ff;--text:#eaf4ff;--soft:#8fa9d6}
+body{background:radial-gradient(ellipse at 45% 35%,#0d2a66,var(--bg) 65%);color:var(--text);font:15px system-ui,sans-serif;min-height:100vh;display:grid;grid-template-columns:220px 1fr 380px;gap:16px;padding:16px}
+nav,.chat{background:var(--panel);border:1px solid var(--line);border-radius:18px}
+nav{display:flex;flex-direction:column;gap:6px;padding:14px}
+h1{font-size:34px}h1 span{color:var(--glow)}
+nav p{color:var(--soft);margin-bottom:18px}
+button{font:inherit;color:var(--text);background:transparent;border:1px solid transparent;border-radius:12px;padding:13px;cursor:pointer;text-align:left}
+button:hover,button:focus-visible,.on{border-color:var(--glow);box-shadow:0 0 14px #22d3ff55}
+main{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
+.stage{height:300px;width:100%;max-width:420px}
+h2{font-size:30px}main p{color:var(--soft);min-height:22px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%}
+.cards button{text-align:center;border-color:var(--line);background:var(--panel);font-size:14px}
+.cards b{display:block;font-size:26px;margin-bottom:6px}
+.chat{overflow:hidden;height:calc(100vh - 32px)}
+iframe{width:100%;height:100%;border:0}
+@media(max-width:1000px){body{grid-template-columns:1fr}nav{order:2}.chat{height:80vh}}
+</style>
+</head>
+<body>
+<nav>
+  <h1><span>▷</span> Dood</h1>
+  <p>Your AI Companion</p>
+  <button class="on">🏠 Home</button>
+  <button data-go="talk">🎙️ Voice</button>
+  <button data-go="soon">🛠️ Tools</button>
+  <button data-go="soon">▦ Apps</button>
+  <button data-go="soon">⚙️ Settings</button>
+  <button data-go="soon">👤 Profile</button>
+</nav>
+<main>
+  <svg class="stage" viewBox="0 0 320 260" role="img" aria-label="Dood robot">
+    <g fill="none" stroke="#22d3ff">
+      <ellipse cx="160" cy="232" rx="135" ry="20" opacity=".8"/>
+      <ellipse cx="160" cy="232" rx="90" ry="12"/>
+      <circle cx="265" cy="90" r="34"/>
+      <ellipse cx="265" cy="90" rx="14" ry="34"/>
+      <ellipse cx="265" cy="90" rx="50" ry="12" transform="rotate(-15 265 90)"/>
+    </g>
+    <line x1="130" y1="35" x2="130" y2="15" stroke="#dce8ff" stroke-width="5"/>
+    <circle cx="130" cy="14" r="8" fill="#22d3ff"/>
+    <rect x="65" y="32" width="130" height="102" rx="48" fill="#e8f0ff"/>
+    <rect x="80" y="48" width="100" height="70" rx="32" fill="#050a18"/>
+    <path d="M98 82q11-15 22 0M140 82q11-15 22 0M118 98q12 10 24 0" fill="none" stroke="#22d3ff" stroke-width="6" stroke-linecap="round"/>
+    <rect x="93" y="140" width="74" height="72" rx="32" fill="#e8f0ff"/>
+    <path d="M122 160l22 13-22 13z" fill="#22a8ff"/>
+    <path d="M163 160q45 25 85-22" fill="none" stroke="#e8f0ff" stroke-width="17" stroke-linecap="round"/>
+    <path d="M97 160q-30 8-36 38" fill="none" stroke="#e8f0ff" stroke-width="17" stroke-linecap="round"/>
+  </svg>
+  <h2>Hello Usman! 👋</h2>
+  <p id="note" aria-live="polite">How can I help you today?</p>
+  <div class="cards">
+    <button data-go="talk"><b>🎙️</b>Talk</button>
+    <button data-go="soon"><b>🚀</b>Explore Tools</button>
+    <button data-go="soon"><b>▦</b>Open Apps</button>
+    <button data-go="soon"><b>⚡</b>Quick Actions</button>
+  </div>
+</main>
+<section class="chat">
+  <iframe id="chat" src="./index.html" allow="microphone" title="Dood chat"></iframe>
+</section>
+<script>
+const note=document.getElementById('note');
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
+  if(b.dataset.go==='soon'){note.textContent='Ye button jald kaam karega.';return}
+  const doc=document.getElementById('chat').contentDocument;
+  const mic=doc&&[...doc.querySelectorAll('button')].find(x=>x.textContent.trim()==='Mic');
+  if(mic){mic.click();note.textContent='Bolo
