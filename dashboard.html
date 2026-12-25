@@ -25,6 +25,43 @@ iframe{width:100%;height:100%;border:0}
 @media(max-width:1000px){body{grid-template-columns:1fr}nav{order:2}.chat{height:80vh}}
 </style>
 </head>
+  <script>
+(function(){
+const note=document.getElementById('note');
+const hello=document.querySelector('h2');
+const show=n=>{hello.textContent='Hello '+n+'! 👋'};
+try{const n=localStorage.getItem('doodName'); if(n) show(n);}catch(e){
+  note.textContent='';
+  list.forEach(([name,url])=>{
+    const a=document.createElement('a');
+    a.textContent=name; a.href=url; a.target='_blank'; a.rel='noopener';
+    a.style.cssText='display:inline-block;color:#fff;border:1px solid #22d3ff;border-radius:10px;padding:8px 14px;margin:4px;text-decoration:none';
+    note.appendChild(a);
+  });
+}
+addEventListener('DOMContentLoaded',function(){
+document.querySelectorAll('[data-go="soon"]').forEach(b=>{
+  const t=b.textContent;
+  b.onclick=()=>{
+    if(t.includes('Apps')) links([['YouTube','https://youtube.com'],['WhatsApp','https://web.whatsapp.com'],['Google','https://google.com'],['Gmail','https://mail.google.com'],['Facebook','https://facebook.com'],['TikTok','https://tiktok.com']]);
+    else if(t.includes('Tools')) links([['Calculator','https://google.com/search?q=calculator'],['Translate','https://translate.google.com'],['Mausam','https://google.com/search?q=weather'],['Maps','https://maps.google.com']]);
+    else if(t.includes('Quick')){
+      const m=prompt('WhatsApp message likho:');
+      if(m) window.open('https://wa.me/?text='+encodeURIComponent(m),'_blank');
+    }
+    else if(t.includes('Profile')){
+      const n=prompt('Aap ka naam?');
+      if(n){show(n); try{localStorage.setItem('doodName',n)}catch(e){}}
+    }
+    else if(t.includes('Settings')){
+      const d=document.getElementById('chat').contentDocument;
+      const s=d&&[...d.querySelectorAll('button')].find(x=>x.textContent.trim()==='Settings');
+      if(s) s.click(); else note.textContent='Chat mein Settings dabao.';
+    }
+  };
+});
+});
+  </script>
 <body>
 <nav>
   <h1><span>▷</span> Dood</h1>
