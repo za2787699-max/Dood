@@ -110,4 +110,3 @@ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
   if(b.dataset.go==='soon'){note.textContent='Ye button jald kaam karega.';return}
   const doc=document.getElementById('chat').contentDocument;
   const mic=doc&&[...doc.querySelectorAll('button')].find(x=>x.textContent.trim()==='Mic');
-  if(mic){mic.click();note.textContent='Bolo
