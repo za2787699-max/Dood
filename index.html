@@ -236,7 +236,8 @@ $("#close").onclick=()=>$("#dlg").close();
 $("#save").onclick=()=>{key=$("#key").value.trim();lang=$("#lang").value;speakOn=$("#spk").checked;store.set("key",key);store.set("lang",lang);store.set("spk",speakOn);$("#dlg").close();status("Settings saved")};
 $("#wipe").onclick=()=>{hist=[];store.set("hist",[]);$("#log").textContent="";$("#cap").textContent="";$("#dlg").close();status("Memory cleared")};
 if(!key)status("Add your Groq key in Settings");
-showLock();
+try{if(sessionStorage.getItem("doodOpen")==="1"&&store.get("pin","")){$("#lock").className="h"}else{showLock()}}catch(e){showLock()}
+new MutationObserver(()=>{try{sessionStorage.setItem("doodOpen",$("#lock").className==="h"?"1":"0")}catch(e){}}).observe($("#lock"),{attributes:true});
 requestAnimationFrame(frame);
 </script>
 </body></html>
