@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dood</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{color-scheme:dark}
+body{background:radial-gradient(ellipse at 45% 35%,#0d2a66,#040b1f 65%);color:#eaf4ff;font:15px system-ui,sans-serif;min-height:100vh;display:grid;grid-template-columns:220px 1fr 380px;gap:16px;padding:16px}
+nav,.chat{background:#09142f;border:1px solid #1d3a78;border-radius:18px}
+nav{display:flex;flex-direction:column;gap:6px;padding:14px}
+h1{font-size:34px}
+button,a{font:inherit;color:#eaf4ff;background:transparent;border:1px solid #1d3a78;border-radius:12px;padding:13px;cursor:pointer;text-decoration:none}
+button:hover,a:hover{border-color:#22d3ff;box-shadow:0 0 14px #22d3ff55}
+main{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center}
+.stage{height:270px;width:100%;max-width:380px}
+#note{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:50px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%}
+.chat{overflow:hidden;height:calc(100vh - 32px)}
+iframe{width:100%;height:100%;border:0}
+@media(max-width:1000px){body{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav>
+  <h1>▷ Dood</h1>
+  <p>Version 2</p>
+  <button data-go="voice">🎙️ Voice</button>
+  <button data-go="tools">🛠️ Tools</button>
+  <button data-go="apps">▦ Apps</button>
+  <button data-go="settings">⚙️ Settings</button>
+  <button data-go="profile">👤 Profile</button>
+</nav>
+<main>
+  <svg class="stage" viewBox="0 0 320 240" role="img" aria-label="Dood robot">
+    <ellipse cx="160" cy="220" rx="130" ry="16" fill="none" stroke="#22d3ff"/>
+    <line x1="160" y1="35" x2="160" y2="15" stroke="#dce8ff" stroke-width="5"/>
+    <circle cx="160" cy="14" r="8" fill="#22d3ff"/>
+    <rect x="95" y="32" width="130" height="102" rx="48" fill="#e8f0ff"/>
+    <rect x="110" y="48" width="100" height="70" rx="32" fill="#050a18"/>
+    <path d="M128 82q11-15 22 0M170 82q11-15 22 0M148 98q12 10 24 0" fill="none" stroke="#22d3ff" stroke-width="6" stroke-linecap="round"/>
+    <rect x="123" y="140" width="74" height="70" rx="32" fill="#e8f0ff"/>
+    <path d="M152 160l22 13-22 13z" fill="#22a8ff"/>
+    <path d="M127 160q-30 8-36 38M193 160q30 8 36 38" fill="none" stroke="#e8f0ff" stroke-width="17" stroke-linecap="round"/>
+  </svg>
+  <h2 id="hello">Hello! 👋</h2>
+  <div id="note">How can I help you today?</div>
+  <div class="cards">
+    <button data-go="voice">🎙️ Talk</button>
+    <button data-go="tools">🚀 Explore Tools</button>
+    <button data-go="apps">▦ Open Apps</button>
+    <button data-go="quick">⚡ Quick Actions</button>
+  </div>
+</main>
+<section class="chat">
+  <iframe id="chat" src="./index.html" allow="microphone" title="Dood chat"></iframe>
+</section>
+<script>
+const note=document.getElementById('note');
+const hello=document.getElementById('hello');
+const lists={
+  apps:[['YouTube','https://youtube.com'],['WhatsApp','https://web.whatsapp.com'],['Google','https://google.com'],['Gmail','https://mail.google.com'],['Facebook','https://facebook.com'],['TikTok','https://tiktok.com']],
+  tools:[['Calculator','https://google.com/search?q=calculator'],['Translate','https://translate.google.com'],['Mausam','https://google.com/search?q=weather'],['Maps','https://maps.google.com']]
+};
+function chatButton(name){
+  const d=document.getElementById('chat').contentDocument;
+  const b=d&&[...d.querySelectorAll('button')].find(x=>x.textContent.trim()===name);
+  if(b) b.click(); else note.textContent='Chat mein '+name+' dabao.';
+}
+function show(n){hello.textContent='Hello '+n+'! 👋'}
+try{const n=localStorage.getItem('doodName'); if(n) show(n)}catch(e){}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
+  const go=b.dataset.go;
+  if(lists[go]){
+    note.textContent='';
+    lists[go].forEach(([name,url])=>{
+      const a=document.createElement('a');
+      a.textContent=name; a.href=url; a.target='_blank'; a.rel='noopener';
+      note.appendChild(a);
+    });
+  }
+  if(go==='voice') chatButton('Mic');
+  if(go==='settings') chatButton('Settings');
+  if(go==='profile'){
+    const n=prompt('Aap ka naam?');
+    if(n){show(n); try{localStorage.setItem('doodName',n)}catch(e){}}
+  }
+  if(go==='quick'){
+    const m=prompt('WhatsApp message likho:');
+    if(m) window.open('https://wa.me/?text='+encodeURIComponent(m),'_blank');
+  }
+});
+</script>
+</body>
+</html>
