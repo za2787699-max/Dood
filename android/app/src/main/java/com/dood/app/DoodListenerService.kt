@@ -121,3 +121,5 @@ class DoodListenerService : NotificationListenerService(), TextToSpeech.OnInitLi
         tts?.stop()
         tts?.shutdown()
         super.onDestroy()
+    }
+}
