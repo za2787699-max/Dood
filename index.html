@@ -18,7 +18,9 @@ var m=Array.isArray(j.messages)?j.messages:[];
 var s=m.filter(function(x){return x.role==="system"}).map(function(x){return{role:x.role,content:String(x.content).slice(0,3500)}});
 var r=m.filter(function(x){return x.role!=="system"}).slice(-14).map(function(x){return{role:x.role,content:String(x.content).slice(0,1000)}});
 j.messages=s.concat(r);
-return f(W,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(j)});
+var k="";
+try{k=localStorage.getItem("doodCode")||"";if(!k){k=(prompt("Dood ka secret code likho")||"").trim();if(k)localStorage.setItem("doodCode",k)}}catch(e){}
+return f(W,{method:"POST",headers:{"Content-Type":"application/json","X-Dood-Code":k},body:JSON.stringify(j)}).then(function(x){if(x.status===401){try{localStorage.removeItem("doodCode")}catch(e){}}return x});
 }
 return f(u,o);
 };
