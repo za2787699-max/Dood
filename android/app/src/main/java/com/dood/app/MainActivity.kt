@@ -106,7 +106,7 @@ class MainActivity : Activity() {
         setContentView(layout)
     }
 
-    private fun js(code: String) {
+    
         override fun onPause() {
     super.onPause()
     saveCode()
@@ -121,6 +121,7 @@ private fun saveCode() {
     }
 }
         runOnUiThread { web.evaluateJavascript(code, null) }
+        private fun js(code: String) {
     }
 
     private fun event(type: String, data: String = "") {
