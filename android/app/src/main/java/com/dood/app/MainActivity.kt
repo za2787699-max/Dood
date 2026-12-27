@@ -88,6 +88,7 @@ class MainActivity : Activity() {
         web.webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView, url: String) {
                 view.evaluateJavascript(bridgeJs, null)
+                saveCode()
             }
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 if (request.url.host == "za2787699-max.github.io") return false
@@ -106,6 +107,19 @@ class MainActivity : Activity() {
     }
 
     private fun js(code: String) {
+        override fun onPause() {
+    super.onPause()
+    saveCode()
+}
+
+private fun saveCode() {
+    web.evaluateJavascript("localStorage.getItem('doodCode')") { v ->
+        if (v != null && v != "null") {
+            getSharedPreferences("dood", MODE_PRIVATE).edit()
+                .putString("code", v.trim('"')).apply()
+        }
+    }
+}
         runOnUiThread { web.evaluateJavascript(code, null) }
     }
 
