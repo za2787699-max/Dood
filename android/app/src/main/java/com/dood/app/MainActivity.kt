@@ -106,22 +106,22 @@ class MainActivity : Activity() {
         setContentView(layout)
     }
 
-    
-        override fun onPause() {
-    super.onPause()
-    saveCode()
-}
+    override fun onPause() {
+        super.onPause()
+        saveCode()
+    }
 
-private fun saveCode() {
-    web.evaluateJavascript("localStorage.getItem('doodCode')") { v ->
-        if (v != null && v != "null") {
-            getSharedPreferences("dood", MODE_PRIVATE).edit()
-                .putString("code", v.trim('"')).apply()
+    private fun saveCode() {
+        web.evaluateJavascript("localStorage.getItem('doodCode')") { v ->
+            if (v != null && v != "null") {
+                getSharedPreferences("dood", MODE_PRIVATE).edit()
+                    .putString("code", v.trim('"')).apply()
+            }
         }
     }
-}
+
+    private fun js(code: String) {
         runOnUiThread { web.evaluateJavascript(code, null) }
-        private fun js(code: String) {
     }
 
     private fun event(type: String, data: String = "") {
