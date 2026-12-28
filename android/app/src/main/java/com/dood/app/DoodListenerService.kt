@@ -18,6 +18,7 @@ class DoodListenerService : NotificationListenerService(), TextToSpeech.OnInitLi
     private var hindi = false
     private var lastKey = ""
     private var lastTime = 0L
+    private var codeWarned = false
     private val worker = Executors.newSingleThreadExecutor()
     private val history = LinkedHashMap<String, MutableList<String>>()
 
@@ -91,7 +92,20 @@ class DoodListenerService : NotificationListenerService(), TextToSpeech.OnInitLi
             c.doOutput = true
             c.setRequestProperty("Content-Type", "application/json")
             c.setRequestProperty("Origin", "https://za2787699-max.github.io")
+            val myCode = getSharedPreferences("dood", MODE_PRIVATE).getString("code", "") ?: ""
+            c.setRequestProperty("X-Dood-Code", myCode)
             c.outputStream.use { it.write(body.toString().toByteArray()) }
+            // 401 = wrong or missing Dood code: tell the user once
+            if (c.responseCode == 401) {
+                if (!codeWarned && ttsReady) {
+                    codeWarned = true
+                    val note = if (hindi) "Dood का कोड सही नहीं है। ऐप खोल कर कोड डालें।"
+                               else "Your Dood code is not correct. Open the app and enter it."
+                    tts?.speak(note, TextToSpeech.QUEUE_ADD, null, "code")
+                }
+                return null
+            }
+            codeWarned = false
             val res = c.inputStream.bufferedReader().use { it.readText() }
             val answer = JSONObject(res).getJSONArray("choices").getJSONObject(0)
                 .getJSONObject("message").getString("content").trim()
