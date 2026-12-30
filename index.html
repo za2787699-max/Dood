@@ -72,8 +72,6 @@ dialog input[type=password],dialog select{width:100%;background:var(--bg);border
 </div>
 <dialog id="dlg">
 <b>Settings</b>
-<label for="key">Groq API key (stored only in this browser)</label>
-<input id="key" type="password" autocomplete="off" placeholder="gsk_...">
 <label for="lang">Voice language</label>
 <select id="lang"><option value="hi-IN">Hindi / Urdu (hi-IN)</option><option value="ur-PK">Urdu (ur-PK)</option><option value="en-IN">English (en-IN)</option><option value="en-US">English (en-US)</option></select>
 <label><input type="checkbox" id="spk"> Speak replies aloud</label>
@@ -88,7 +86,7 @@ const MODEL="openai/gpt-oss-120b",READY="Dood online";
 const SYS=`Tum Dood ho, ek advanced aur confident AI assistant. Roman Urdu mein jawab do, short aur clear. Agar user khud phone ka koi kaam maange to jawab ke aakhir mein alag line likho: ACTION: {json}. Sirf ye 4 ACTION allowed hain: {"do":"torch","on":true} (on false bhi ho sakta hai), {"do":"battery"}, {"do":"alarm","h":9,"m":30} (h 0-23, m 0-59), {"do":"open","app":"whatsapp"} (app sirf whatsapp ya youtube). Is ke ilawa koi ACTION kabhi mat likho, aur sirf tab likho jab user ne khud maanga ho.`;
 const APPS={whatsapp:"intent://#Intent;package=com.whatsapp;end",youtube:"intent://#Intent;package=com.google.android.youtube;end"};
 const NAMES={whatsapp:"WhatsApp",youtube:"YouTube"};
-let hist=store.get("hist",[]),key=store.get("key",""),lang=store.get("lang","hi-IN"),speakOn=store.get("spk",true);
+let hist=store.get("hist",[]),key="",lang=store.get("lang","hi-IN"),speakOn=store.get("spk",true);
 let busy=false,pending=null,torch=null,bad=0,hiddenAt=0,hf=false,rec=null,wl=null,mv=0;
 const clean=t=>t.replace(/ACTION:.*$/m,"").trim();
 function state(s){document.body.className=s}
@@ -172,7 +170,7 @@ location.href="intent:#Intent;action=android.intent.action.SET_ALARM;i.android.i
 async function send(){
 const q=$("#in").value.trim();
 if(!q||busy)return;
-if(!key){$("#dlg").showModal();status("Add your Groq key in Settings first",true);return}
+
 $("#in").value="";add("u",q);hist.push({role:"user",content:q});
 busy=true;state("think");status("Thinking…");
 try{
@@ -233,11 +231,11 @@ $("#go").onclick=send;
 $("#in").onkeydown=e=>{if(e.key==="Enter")send()};
 $("#mic").onclick=listen;
 $("#hf").onclick=()=>setHf(!hf);
-$("#gear").onclick=()=>{$("#key").value=key;$("#lang").value=lang;$("#spk").checked=speakOn;$("#dlg").showModal()};
+$("#gear").onclick=()=>{$("#lang").value=lang;$("#spk").checked=speakOn;$("#dlg").showModal()};
 $("#close").onclick=()=>$("#dlg").close();
-$("#save").onclick=()=>{key=$("#key").value.trim();lang=$("#lang").value;speakOn=$("#spk").checked;store.set("key",key);store.set("lang",lang);store.set("spk",speakOn);$("#dlg").close();status("Settings saved")};
+$("#save").onclick=()=>{lang=$("#lang").value;speakOn=$("#spk").checked;store.set("lang",lang);store.set("spk",speakOn);$("#dlg").close();status("Settings saved")};
 $("#wipe").onclick=()=>{hist=[];store.set("hist",[]);$("#log").textContent="";$("#cap").textContent="";$("#dlg").close();status("Memory cleared")};
-if(!key)status("Add your Groq key in Settings");
+store.set("key","");
 try{if(sessionStorage.getItem("doodOpen")==="1"&&store.get("pin","")){$("#lock").className="h"}else{showLock()}}catch(e){showLock()}
 new MutationObserver(()=>{try{sessionStorage.setItem("doodOpen",$("#lock").className==="h"?"1":"0")}catch(e){}}).observe($("#lock"),{attributes:true});
 requestAnimationFrame(frame);
