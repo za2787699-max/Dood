@@ -46,7 +46,7 @@ function warn(){if(!locked)return;let w=document.getElementById("warn");if(!w){w
 let lastSnapshot=JSON.stringify(db);
 function same(a,b){return JSON.stringify(a)===JSON.stringify(b)}
 function applyLocalChanges(latest,base,local){
- const result=structuredClone(latest);
+ const result=JSON.parse(JSON.stringify(latest));
  for(const key of ["clients","promises","captures"]){
   const before=new Map(base[key].map(x=>[x.id,x])), after=new Map(local[key].map(x=>[x.id,x])), current=new Map(result[key].map(x=>[x.id,x]));
   for(const [rid,oldValue] of before){
@@ -62,7 +62,7 @@ function applyLocalChanges(latest,base,local){
 async function save(){
  if(locked){warn();toast("Not saved: saved data is damaged");render();return false}
  if(!valid(db,false)){toast("Not saved: data is invalid or too large");return false}
- if(!navigator.locks?.request){toast("Safe multi-tab saving is unavailable in this browser. No changes saved.");return false}
+ if(!navigator.locks?.request){db=JSON.parse(lastSnapshot);render();toast("Safe multi-tab saving is unavailable in this browser. No changes saved.");return false}
  const local=structuredClone(db),base=JSON.parse(lastSnapshot);
  try{return await navigator.locks.request(KEY+"_write",()=>{
   try{
@@ -118,7 +118,7 @@ document.getElementById("exportBtn").onclick=()=>{if(locked&&damaged===null){toa
 document.getElementById("importBtn").onclick=()=>document.getElementById("fileInput").click();
 document.getElementById("fileInput").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;let d;try{if(f.size>5e6)throw Error();d=JSON.parse(await f.text()).data;if(!valid(d,true))throw Error()}catch(err){toast("That backup file is not valid. Nothing changed.");return}
 if(locked&&!preserved){toast("Cannot restore: the damaged data could not be copied safely");return}
-if(!confirm("Replace current Radar data with this backup?"))return;if(!navigator.locks?.request){toast("Safe restore is unavailable in this browser. Nothing changed.");return}try{await navigator.locks.request(KEY+"_write",()=>{const raw=localStorage.getItem(KEY);if((raw||"")!==lastSnapshot){try{const fresh=raw?JSON.parse(raw):blank();if(valid(fresh,false)){db=fresh;lastSnapshot=JSON.stringify(fresh);render()}}catch(_){ }throw Error("changed")}localStorage.setItem(KEY,JSON.stringify(d));db=d;lastSnapshot=JSON.stringify(d)})}catch(err){toast(err.message==="changed"?"Another tab changed Radar. Latest data loaded; retry restore.":"Not restored: storage is full or blocked");return}locked=false;damaged=null;document.getElementById("warn")?.remove();render();toast("Backup restored")};
+if(!confirm("Replace current Radar data with this backup?"))return;if(!navigator.locks?.request){toast("Safe restore is unavailable in this browser. Nothing changed.");return}try{await navigator.locks.request(KEY+"_write",()=>{const raw=localStorage.getItem(KEY);const expected=locked?damaged:(raw===null?JSON.stringify(blank()):lastSnapshot);if((raw===null?"":raw)!==(expected===null?"":expected)){try{const fresh=raw?JSON.parse(raw):blank();if(valid(fresh,false)){db=fresh;lastSnapshot=JSON.stringify(fresh);render()}}catch(_){ }throw Error("changed")}localStorage.setItem(KEY,JSON.stringify(d));db=d;lastSnapshot=JSON.stringify(d)})}catch(err){toast(err.message==="changed"?"Another tab changed Radar. Latest data loaded; retry restore.":"Not restored: storage is full or blocked");return}locked=false;damaged=null;document.getElementById("warn")?.remove();render();toast("Backup restored")};
 window.addEventListener("storage",e=>{if(e.key!==KEY)return;if(e.newValue===null){toast("Radar data was removed in another tab");return}try{const fresh=JSON.parse(e.newValue);if(valid(fresh,false)){db=fresh;lastSnapshot=e.newValue;render();toast("Radar updated from another tab")}}catch(err){lock(e.newValue);warn()}});
 render();warn();
 </script>
