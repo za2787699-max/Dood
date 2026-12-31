@@ -1,10 +1,19 @@
 name: Validate Dood Radar
 
 on:
+  push:
+    branches:
+      - fix/radar-cross-tab-date
+    paths:
+      - 'radar.html'
+      - 'dashboard.html'
+      - 'tests/**'
+      - '.github/workflows/radar-check.yml'
   pull_request:
     paths:
       - 'radar.html'
       - 'dashboard.html'
+      - 'tests/**'
       - '.github/workflows/radar-check.yml'
   workflow_dispatch:
 
@@ -46,3 +55,5 @@ jobs:
           PY
           node --check /tmp/radar.html.js
           node --check /tmp/dashboard.html.js
+      - name: Run Radar core regression tests
+        run: node --test tests/radar-core.test.cjs
