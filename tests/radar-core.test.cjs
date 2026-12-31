@@ -11,7 +11,7 @@ function between(start, end) {
   assert.notEqual(b, -1, "missing source marker: " + end);
   return html.slice(a, b);
 }
-const validationSource = between("function realDate(", "let locked=false");
+const validationSource = between("const MAX=100000", "let locked=false");
 const mergeSource = between("function same(", "async function save()");
 const core = vm.runInNewContext(validationSource + "\n" + mergeSource + "\n({realDate, valid, applyLocalChanges})");
 
