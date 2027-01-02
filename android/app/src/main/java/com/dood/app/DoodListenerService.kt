@@ -1,6 +1,10 @@
 package com.dood.app
 
 import android.app.Notification
+import android.media.AudioManager
+import android.media.ToneGenerator
+import android.os.Handler
+import android.os.Looper
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import android.speech.tts.TextToSpeech
@@ -20,6 +24,9 @@ class DoodListenerService : NotificationListenerService(), TextToSpeech.OnInitLi
     private var lastTime = 0L
     private var codeWarned = false
     private val worker = Executors.newSingleThreadExecutor()
+    private val alarmHandler = Handler(Looper.getMainLooper())
+    private var siren: ToneGenerator? = null
+    private var sirenActive = false
     private val history = LinkedHashMap<String, MutableList<String>>()
 
     override fun onCreate() {
@@ -33,6 +40,47 @@ class DoodListenerService : NotificationListenerService(), TextToSpeech.OnInitLi
             hindi = r != TextToSpeech.LANG_MISSING_DATA && r != TextToSpeech.LANG_NOT_SUPPORTED
             if (!hindi) tts?.setLanguage(Locale.US)
             ttsReady = true
+        }
+    }
+
+    // Three short warning bursts. Repeated detections do not stack.
+    private fun playScamSiren() {
+        alarmHandler.post {
+            if (sirenActive) return@post
+            sirenActive = true
+            val tone = try {
+                ToneGenerator(AudioManager.STREAM_ALARM, 85)
+            } catch (e: RuntimeException) {
+                sirenActive = false
+                return@post
+            }
+            siren = tone
+            var burst = 0
+            fun pulse() {
+                if (!sirenActive) return
+                if (burst >= 3) {
+                    tone.stopTone()
+                    tone.release()
+                    if (siren === tone) siren = null
+                    sirenActive = false
+                    return
+                }
+                tone.startTone(ToneGenerator.TONE_SUP_WARNING, 800)
+                burst++
+                alarmHandler.postDelayed({ pulse() }, 1050)
+            }
+            pulse()
+        }
+    }
+
+    private fun stopScamSiren() {
+        alarmHandler.post {
+            sirenActive = false
+            siren?.let {
+                it.stopTone()
+                it.release()
+            }
+            siren = null
         }
     }
 
@@ -144,6 +192,7 @@ class DoodListenerService : NotificationListenerService(), TextToSpeech.OnInitLi
             val scam = wordScam(text) || !reason.isNullOrEmpty()
             if (ttsReady) {
                 if (scam) {
+                    playScamSiren()
                     val start = if (hindi) "ख़बरदार! " else "Warning! "
                     val why = if (!reason.isNullOrEmpty()) reason
                               else if (hindi) "ये धोखा हो सकता है। पैसे या कोड मत भेजना।"
@@ -157,6 +206,7 @@ class DoodListenerService : NotificationListenerService(), TextToSpeech.OnInitLi
 
     override fun onDestroy() {
         worker.shutdownNow()
+        stopScamSiren()
         tts?.stop()
         tts?.shutdown()
         super.onDestroy()
