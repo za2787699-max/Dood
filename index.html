@@ -83,12 +83,12 @@ dialog input[type=password],dialog select{width:100%;background:var(--bg);border
 const $=s=>document.querySelector(s);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const MODEL="openai/gpt-oss-120b",READY="Dood online";
-const SYS=`Tum Dood ho, ek advanced aur confident AI assistant. Roman Urdu mein jawab do, short aur clear. Agar user khud phone ka koi kaam maange to jawab ke aakhir mein alag line likho: ACTION: {json}. Sirf ye 4 ACTION allowed hain: {"do":"torch","on":true} (on false bhi ho sakta hai), {"do":"battery"}, {"do":"alarm","h":9,"m":30} (h 0-23, m 0-59), {"do":"open","app":"whatsapp"} (app sirf whatsapp ya youtube). Is ke ilawa koi ACTION kabhi mat likho, aur sirf tab likho jab user ne khud maanga ho.`;
+const SYS=`Tum Dood ho, ek advanced aur confident AI assistant. Screen ke liye Roman Urdu mein short aur clear jawab do. Har jawab ke aakhir mein ek alag line par VOICE_URDU: likho, phir usi jawab ka saaf Urdu-script version do taa-ke speech engine Roman Urdu ko ghalat na parhe. English names, URLs aur technical terms ko zaroorat par English mein rehne do. Voice line mein ACTION ya label shamil na karo. Agar user khud phone ka koi kaam maange to jawab ke aakhir mein alag line likho: ACTION: {json}. Sirf ye 4 ACTION allowed hain: {"do":"torch","on":true} (on false bhi ho sakta hai), {"do":"battery"}, {"do":"alarm","h":9,"m":30} (h 0-23, m 0-59), {"do":"open","app":"whatsapp"} (app sirf whatsapp ya youtube). Is ke ilawa koi ACTION kabhi mat likho, aur sirf tab likho jab user ne khud maanga ho.`;
 const APPS={whatsapp:"intent://#Intent;package=com.whatsapp;end",youtube:"intent://#Intent;package=com.google.android.youtube;end"};
 const NAMES={whatsapp:"WhatsApp",youtube:"YouTube"};
 let hist=store.get("hist",[]),key="",lang=store.get("lang","hi-IN"),speakOn=store.get("spk",true);
 let busy=false,pending=null,torch=null,bad=0,hiddenAt=0,hf=false,rec=null,wl=null,mv=0;
-const clean=t=>t.replace(/ACTION:.*$/m,"").trim();
+const clean=t=>t.replace(/^VOICE_URDU:\s*.*$/gmi,"").replace(/ACTION:.*$/m,"").trim();
 function state(s){document.body.className=s}
 function status(t,err){const e=$("#status");e.textContent=t;e.className=err?"err":""}
 function add(role,text){const d=document.createElement("div");d.className="msg "+role;d.textContent=text;$("#log").appendChild(d);$("#log").scrollTop=$("#log").scrollHeight;if(role==="a")$("#cap").textContent=text}
@@ -133,7 +133,10 @@ requestAnimationFrame(frame)}
 function say(t){
 if(!speakOn||!window.speechSynthesis){if(hf)setTimeout(listen,500);return}
 speechSynthesis.cancel();
-const u=new SpeechSynthesisUtterance(t.slice(0,400));u.lang=lang;
+const vm=t.match(/^VOICE_URDU:\s*(.+)$/mi);
+const spoken=(/^(ur|hi)(-|$)/i.test(lang)&&vm?vm[1].trim():clean(t)).slice(0,1200);
+const u=new SpeechSynthesisUtterance(spoken);u.lang=lang;
+u.rate=0.94;u.pitch=1;
 u.onstart=()=>state("speak");
 u.onend=u.onerror=()=>{state("");status(READY);if(hf)setTimeout(listen,400)};
 speechSynthesis.speak(u)}
