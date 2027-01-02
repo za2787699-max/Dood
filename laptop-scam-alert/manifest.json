@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Dood Scam Alert",
+  "version": "0.1.0",
+  "description": "Local scam-pattern warnings and an optional siren for WhatsApp Web.",
+  "permissions": [],
+  "host_permissions": ["https://web.whatsapp.com/*"],
+  "content_scripts": [
+    {
+      "matches": ["https://web.whatsapp.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
